@@ -1,11 +1,14 @@
 <!doctype html>
-<!-- 觀星渾天儀・懸空版 v2.2.1 ｜ 新增：備忘、流星願望（心情記錄）、記帳、匯出/匯入 JSON 備份
+<!-- 觀星渾天儀・懸空版 v2.2.2 ｜ 新增：備忘、流星願望（心情記錄）、記帳、匯出/匯入 JSON 備份
      （延續 git 裡 v1、v2 的編號；此後採 SemVer：主版本.次版本.修訂版本）
      這四個功能各自獨立跳號、從 v2.0.0 依序疊上去：
        備忘（小，PATCH）          → v2.0.1
        流星願望（大，MINOR，PATCH 歸零）→ v2.1.0
        記帳（大，MINOR，PATCH 歸零）  → v2.2.0
        匯出／匯入備份（小，PATCH）    → v2.2.1
+     v2.2.2：修 bug，沒加新功能
+       - 導覽列在任何寬度下都該自動換行，之前有一條規則誤寫成「一律水平捲動」，不分螢幕大小都套用
+       - 流星願望牆：背景星星加上閃爍動畫，打開後立刻飛一顆流星，不用等隨機的 3.5~5.5 秒
      每個功能也各自有自己的版本號（標在該功能程式碼區塊最前面的註解），
      只改一個功能時，只跳那個功能的版本號，再照上面「大跳 MINOR、小跳 PATCH」的規則反映到這裡；
      README 裡有完整的功能版本表。 -->
@@ -209,9 +212,11 @@ body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 .wishsky{position:relative;height:120px;border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer;
   background:radial-gradient(ellipse at 50% 120%,#1a2a52,#07122a 70%);border:1px solid var(--line)}
 .wishsky::before{content:"點擊許願";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mist);font-size:13px;letter-spacing:.1em;pointer-events:none}
-.wishsky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff8e8;box-shadow:0 0 4px 1px rgba(255,248,232,.55)}
-.wishsky .shoot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.8);animation:shoot 1.6s linear forwards}
-.wishsky .shoot::after{content:"";position:absolute;right:1px;top:1px;width:60px;height:1px;background:linear-gradient(270deg,rgba(255,255,255,.9),transparent)}
+.wishsky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff8e8;box-shadow:0 0 4px 1px rgba(255,248,232,.55);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.wishsky .star{animation:none;opacity:.6}}
+.wishsky .shoot{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,255,255,.9);animation:shoot 1.6s linear forwards;z-index:2}
+.wishsky .shoot::after{content:"";position:absolute;right:2px;top:1px;width:90px;height:2px;background:linear-gradient(270deg,rgba(255,255,255,.95),transparent)}
 @keyframes shoot{from{transform:translate(0,0);opacity:1}to{transform:translate(-160px,120px);opacity:0}}
 @media (prefers-reduced-motion: reduce){.wishsky .shoot{animation:none;opacity:0}}
 .wishform{display:grid;gap:8px;margin:0 0 10px}
@@ -362,9 +367,8 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
 
 /* ════════ 抽屜內的排版：依「抽屜寬度」而不是螢幕寬度調整，桌機與手機都不會擠在一起 ════════ */
 .drawer-body{container-type:inline-size}
-.drawer-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.drawer-nav::-webkit-scrollbar{display:none}
-.drawer-nav button{flex:none;white-space:nowrap}
+.drawer-nav{flex-wrap:wrap}
+.drawer-nav button{white-space:nowrap}
 .drawer .card{padding:16px 14px}
 .drawer #evForm{display:grid;grid-template-columns:7.4em minmax(0,1fr) auto;gap:8px}
 .drawer #anForm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
@@ -2265,16 +2269,19 @@ const P = (() => {
   /* ── 流星願望 v1.0.0：畫面上偶爾飄過的流星，點一下跳出許願小表單 ── */
   function spawnStars() {
     const sky = $('wishSky'); if (!sky) return;
-    sky.innerHTML = '';
-    for (let i = 0; i < 24; i++) {
+    sky.querySelectorAll('.star').forEach(s => s.remove());
+    const cols = 8, rows = 3;   // 用網格＋隨機微調，避免純隨機剛好排成一直線
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (Math.random() < .25) continue;   // 留一些空格，不要滿版
       const s = document.createElement('i'); s.className = 'star';
-      s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 80 + '%';
-      s.style.opacity = .3 + Math.random() * .6;
+      s.style.left = (c + .15 + Math.random() * .7) / cols * 100 + '%';
+      s.style.top = (r + .1 + Math.random() * .8) / rows * 80 + '%';
+      s.style.animationDelay = -(Math.random() * 2.4) + 's';   // 每顆閃爍的時間點錯開，天空才不會像靜止圖片
       sky.appendChild(s);
     }
   }
   function spawnShoot() {
-    const sky = $('wishSky'); if (!sky || sky.hidden) return;
+    const sky = $('wishSky'); if (!sky) return;
     const s = document.createElement('i'); s.className = 'shoot';
     s.style.left = 30 + Math.random() * 50 + '%'; s.style.top = Math.random() * 30 + '%';
     sky.appendChild(s);
@@ -2289,7 +2296,10 @@ const P = (() => {
   }
   function bindWish() {
     spawnStars();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(spawnShoot, 3500 + Math.random() * 2000);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTimeout(spawnShoot, 500);   // 一進來馬上飛一顆，不用等
+      setInterval(spawnShoot, 3000 + Math.random() * 2000);
+    }
     let picked = 0;
     const sky = $('wishSky'), form = $('wishForm');
     sky.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) $('wishText').focus(); });
