@@ -1,16 +1,29 @@
 <!doctype html>
-<!-- 觀星渾天儀・懸空版 v2.2.2 ｜ 新增：備忘、流星願望（心情記錄）、記帳、匯出/匯入 JSON 備份
+<!-- 觀星渾天儀・懸空版 v2.6.1
      （延續 git 裡 v1、v2 的編號；此後採 SemVer：主版本.次版本.修訂版本）
-     這四個功能各自獨立跳號、從 v2.0.0 依序疊上去：
-       備忘（小，PATCH）          → v2.0.1
-       流星願望（大，MINOR，PATCH 歸零）→ v2.1.0
-       記帳（大，MINOR，PATCH 歸零）  → v2.2.0
-       匯出／匯入備份（小，PATCH）    → v2.2.1
-     v2.2.2：修 bug，沒加新功能
+
+     v2.x：全部 12 個小功能各自獨立跳號，從 v2.0.0 依序疊上去
+     判斷「大、小」的標準：有自己的頁籤、裡面有表單／清單／好幾個可以互動的元件 → 大 → MINOR（PATCH 歸零）；
+                           只是讀取顯示、或附加在別的畫面上、沒有自己獨立操作空間 → 小 → PATCH
+       1. 觀星條件     （小）PATCH +1          → v2.0.1
+       2. 夜空圖       （大）MINOR +1,PATCH 歸零 → v2.1.0
+       3. 行星        （小）PATCH +1          → v2.1.1
+       4. 天象預報     （小）PATCH +1          → v2.1.2
+       5. 行程與紀念日  （大）MINOR +1,PATCH 歸零 → v2.2.0
+       6. 即將到來     （小）PATCH +1          → v2.2.1
+       7. 鄉鎮天氣     （大）MINOR +1,PATCH 歸零 → v2.3.0
+       8. 每日學習     （大）MINOR +1,PATCH 歸零 → v2.4.0
+       9. 備忘        （小）PATCH +1          → v2.4.1
+      10. 流星願望     （大）MINOR +1,PATCH 歸零 → v2.5.0
+      11. 記帳        （大）MINOR +1,PATCH 歸零 → v2.6.0
+      12. 匯出／匯入備份（小）PATCH +1          → v2.6.1   ← 目前版本
+
+     v2.2.2 的舊修 bug 紀錄（在這次重新累加之前）：
        - 導覽列在任何寬度下都該自動換行，之前有一條規則誤寫成「一律水平捲動」，不分螢幕大小都套用
        - 流星願望牆：背景星星加上閃爍動畫，打開後立刻飛一顆流星，不用等隨機的 3.5~5.5 秒
-     每個功能也各自有自己的版本號（標在該功能程式碼區塊最前面的註解），
-     只改一個功能時，只跳那個功能的版本號，再照上面「大跳 MINOR、小跳 PATCH」的規則反映到這裡；
+
+     每個功能也各自有自己的版本號（標在該功能程式碼區塊最前面的註解，大→v1.1.0、小→v1.0.0），
+     只改一個功能時，只跳那個功能的版本號，再照「大跳 MINOR、小跳 PATCH」的規則反映到這裡；
      README 裡有完整的功能版本表。 -->
 <html lang="zh-Hant">
 <head>
@@ -227,7 +240,7 @@ body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 .wishform .btnrow{display:flex;justify-content:flex-end;gap:8px}
 .wish-list .it .mood{font-size:16px}
 
-/* ── 記帳 v1.0.0 ── */
+/* ── 記帳 v1.1.0（大：分類、表單、清單、小計） ── */
 .l-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .l-summary .chip{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .l-summary .chip.out{color:#ffc9c0}
@@ -476,11 +489,13 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
   <nav class="drawer-nav" aria-label="功能目錄"><button data-go="dr-night">觀星條件</button><button data-go="dr-sky">夜空圖</button><button data-go="dr-planets">行星</button><button data-go="dr-events">天象預報</button><button data-go="dr-day">行程與紀念日</button><button data-go="dr-wish">流星願望</button><button data-go="dr-ledger">記帳</button><button data-go="dr-up">即將到來</button><button data-go="dr-wx">鄉鎮天氣</button><button data-go="dr-learn">每日學習</button></nav>
   <div class="drawer-body panel">
 
+    <!-- 觀星條件 v1.0.0（小：純資訊顯示，沒有表單或可操作元件） -->
     <section class="card" id="dr-night">
       <h2>今晚觀星條件 <span class="grade" id="gradeChip"></span><span class="aside" id="nightLabel"></span></h2>
       <dl class="rows" id="nightRows"></dl>
     </section>
 
+    <!-- 夜空圖 v1.1.0（大：星圖＋時刻滑桿，可以互動調整） -->
     <section class="card" id="dr-sky">
       <h2>夜空圖 <span class="aside">頭頂為圓心，邊緣為地平線</span></h2>
       <div class="sky-wrap">
@@ -489,15 +504,18 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
       </div>
     </section>
 
+    <!-- 行星 v1.0.0（小：一張表格，點了只是跳轉，沒有自己的表單） -->
     <section class="card" id="dr-planets">
       <h2>今晚的行星</h2>
       <table class="ptable"><thead><tr><th>行星</th><th>所在星座</th><th>亮度</th><th>可見時段與方位</th></tr></thead><tbody id="pBody"></tbody></table>
     </section>
 
+    <!-- 天象預報 v1.0.0（小：一份清單，點了只是跳轉） -->
     <section class="card" id="dr-events">
       <h2>天象預報 <span class="aside">未來 60 天</span></h2>
       <ul class="events" id="evList"></ul>
     </section>
+  <!-- 行程與紀念日 v1.1.0（大：兩個表單〔行程、紀念日〕＋可刪除的清單） -->
   <section class="card" id="dr-day" aria-labelledby="dayTitle">
     <h2 class="sh"><span id="dayTitle">這一天</span></h2>
     <ul class="items" id="dayItems"></ul>
@@ -550,10 +568,12 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
     <p class="err" id="ledgerErr" aria-live="polite"></p>
     <ul class="items" id="ledgerList"></ul>
   </section>
+  <!-- 即將到來 v1.0.0（小：純清單，沒有輸入） -->
   <section class="card" id="dr-up">
     <h2 class="sh">即將到來 <span class="aside">從今天起 60 天</span></h2>
     <ul class="items up-list" id="upList"></ul>
   </section>
+  <!-- 鄉鎮天氣 v1.1.0（大：搜尋框、縣市選單、定位按鈕、結果清單） -->
   <section class="card" id="dr-wx">
     <h2 class="sh">鄉鎮天氣 <span class="aside" id="wxPlace"></span></h2>
     <div class="wx-search">
@@ -566,6 +586,7 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
     <div id="wxBox"></div>
     <p class="note">天氣資料來自 Open-Meteo 開放氣象資料。</p>
   </section>
+  <!-- 每日學習 v1.1.0（大：分頁切換、前後按鈕、標記已學會） -->
   <section class="card" id="dr-learn">
     <h2 class="sh">每日學習</h2>
     <div class="tabs" role="tablist">
@@ -2157,18 +2178,18 @@ const P = (() => {
   function removeAnniv(id) { state.annivs = state.annivs.filter(a => a.id !== id); save(); }
   const annivDesc = a => a.type === 'solar' ? `每年國曆 ${a.m} 月 ${a.d} 日` : `每年農曆${LMONTH[a.m - 1]}月${['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'][a.d - 1]}`;
 
-  /* ── 備忘 v1.0.0：每一天一則，存在 state.memos 裡 ── */
+  /* ── 備忘 v1.0.0（小：只有一個文字框）：每一天一則，存在 state.memos 裡 ── */
   const memoOf = key => state.memos[key] || '';
   function setMemo(key, text) { if (text) state.memos[key] = text; else delete state.memos[key]; save(); }
 
-  /* ── 流星願望 v1.0.0：每一則是「這一晚的心情＋一句願望」，像日記一樣全部列出來 ── */
+  /* ── 流星願望 v1.1.0（大：動畫＋心情選擇＋表單＋清單）：每一則是「這一晚的心情＋一句願望」，像日記一樣全部列出來 ── */
   const MOOD_EMOJI = { 1: '😢', 2: '😕', 3: '😐', 4: '🙂', 5: '😄' };
   const allWishes = () => state.wishes.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const wishesOn = key => state.wishes.filter(w => w.date === key);
   function addWish(date, mood, text) { state.wishes.push({ id: uid(), date, mood, text }); save(); }
   function removeWish(id) { state.wishes = state.wishes.filter(w => w.id !== id); save(); }
 
-  /* ── 記帳 v1.0.0：簡單的收支記錄，日期預設跟著目前瀏覽的這一晚 ── */
+  /* ── 記帳 v1.1.0（大：分類、表單、清單、小計）：簡單的收支記錄，日期預設跟著目前瀏覽的這一晚 ── */
   const LCATS = { expense: { food: '餐飲', transport: '交通', shopping: '購物', fun: '娛樂', home: '居家', health: '醫療', other: '其他' },
     income: { salary: '薪資', bonus: '獎金', invest: '投資', other: '其他' } };
   const fmtMoney = n => Math.round(n).toLocaleString('zh-TW');
@@ -2266,7 +2287,7 @@ const P = (() => {
     $('memoText').addEventListener('change', () => setMemo(keyOf(SEL()), $('memoText').value.trim()));
   }
 
-  /* ── 流星願望 v1.0.0：畫面上偶爾飄過的流星，點一下跳出許願小表單 ── */
+  /* ── 流星願望 v1.1.0：畫面上偶爾飄過的流星，點一下跳出許願小表單 ── */
   function spawnStars() {
     const sky = $('wishSky'); if (!sky) return;
     sky.querySelectorAll('.star').forEach(s => s.remove());
@@ -2322,7 +2343,7 @@ const P = (() => {
     });
   }
 
-  /* ── 記帳 v1.0.0：簡單的收支清單，新增的這筆會記在目前瀏覽的這一晚 ── */
+  /* ── 記帳 v1.1.0：簡單的收支清單，新增的這筆會記在目前瀏覽的這一晚 ── */
   let ledgerType = 'expense';
   function fillLedgerCats() { $('ledgerCat').innerHTML = Object.entries(LCATS[ledgerType]).map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); }
   function renderLedger() {
@@ -2356,7 +2377,7 @@ const P = (() => {
     });
   }
 
-  /* ── 匯出／匯入備份 v1.0.0（JSON）：跟雲端同步是兩條平行線，給使用者自己留一份檔案 ── */
+  /* ── 匯出／匯入備份 v1.0.0（小：就兩顆按鈕）（JSON）：跟雲端同步是兩條平行線，給使用者自己留一份檔案 ── */
   function exportBackup() {
     const backup = { app: '觀星渾天儀', version: 2, exportedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(state)) };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
