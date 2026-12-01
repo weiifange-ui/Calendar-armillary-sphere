@@ -1,4 +1,14 @@
 <!doctype html>
+<!-- 觀星渾天儀・懸空版 v2.2.1 ｜ 新增：備忘、流星願望（心情記錄）、記帳、匯出/匯入 JSON 備份
+     （延續 git 裡 v1、v2 的編號；此後採 SemVer：主版本.次版本.修訂版本）
+     這四個功能各自獨立跳號、從 v2.0.0 依序疊上去：
+       備忘（小，PATCH）          → v2.0.1
+       流星願望（大，MINOR，PATCH 歸零）→ v2.1.0
+       記帳（大，MINOR，PATCH 歸零）  → v2.2.0
+       匯出／匯入備份（小，PATCH）    → v2.2.1
+     每個功能也各自有自己的版本號（標在該功能程式碼區塊最前面的註解），
+     只改一個功能時，只跳那個功能的版本號，再照上面「大跳 MINOR、小跳 PATCH」的規則反映到這裡；
+     README 裡有完整的功能版本表。 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -185,6 +195,45 @@ body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 .addrow input[type=text],.addrow input:not([type]){flex:1 1 10em}
 .addrow input[type=time]{flex:0 0 7.5em}
 .note{margin:6px 0 0;font-size:12px;color:var(--mist);line-height:1.6}
+
+/* ── 備忘 v1.0.0 ── */
+.memo-label{display:block;font-size:13px;color:var(--mist);margin:10px 0 0}
+.memo-label textarea{display:block;width:100%;margin-top:6px;background:#13233f;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ivory);font:inherit;font-size:14px;resize:vertical;color-scheme:dark;box-sizing:border-box}
+.memo-label textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+/* ── 匯出／匯入備份 ── */
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
+.backup-row .btn{font-size:13px;padding:6px 12px}
+
+/* ── 流星願望牆 v1.0.0 ── */
+.wishsky{position:relative;height:120px;border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 120%,#1a2a52,#07122a 70%);border:1px solid var(--line)}
+.wishsky::before{content:"點擊許願";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mist);font-size:13px;letter-spacing:.1em;pointer-events:none}
+.wishsky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff8e8;box-shadow:0 0 4px 1px rgba(255,248,232,.55)}
+.wishsky .shoot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.8);animation:shoot 1.6s linear forwards}
+.wishsky .shoot::after{content:"";position:absolute;right:1px;top:1px;width:60px;height:1px;background:linear-gradient(270deg,rgba(255,255,255,.9),transparent)}
+@keyframes shoot{from{transform:translate(0,0);opacity:1}to{transform:translate(-160px,120px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.wishsky .shoot{animation:none;opacity:0}}
+.wishform{display:grid;gap:8px;margin:0 0 10px}
+.moodrow{display:flex;gap:6px}
+.moodrow button{flex:1;font-size:20px;background:#13233f;border:1px solid var(--line);border-radius:8px;padding:6px 0;cursor:pointer}
+.moodrow button[aria-pressed="true"]{background:linear-gradient(#ebcd85,#a9782f);border-color:#f6e1a8}
+.wishform input{background:#13233f;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ivory);font-size:14px;color-scheme:dark}
+.wishform .btnrow{display:flex;justify-content:flex-end;gap:8px}
+.wish-list .it .mood{font-size:16px}
+
+/* ── 記帳 v1.0.0 ── */
+.l-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.l-summary .chip{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.l-summary .chip.out{color:#ffc9c0}
+.l-summary .chip.in{color:#b9f3cf}
+.l-type{display:flex;gap:6px;flex:0 0 100%}
+.l-type button{flex:1;background:#13233f;border:1px solid var(--line);border-radius:8px;padding:7px;cursor:pointer;font-size:14px}
+.l-type button[aria-pressed="true"][data-t="expense"]{background:rgba(232,106,106,.3);border-color:#ffb3a3}
+.l-type button[aria-pressed="true"][data-t="income"]{background:rgba(119,214,160,.3);border-color:#9be9bd}
+#ledgerList .it .amt{font-weight:700}
+#ledgerList .it .amt.out{color:#ffb3a3}
+#ledgerList .it .amt.in{color:#9be9bd}
 .up-list button{width:100%;display:grid;grid-template-columns:4.2em 1fr auto;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:6px;padding:6px 6px;cursor:pointer;font-size:14px}
 .up-list button:hover{background:rgba(255,255,255,.05)}
 .up-list .w{color:var(--gold);font-weight:700}
@@ -233,6 +282,8 @@ body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 .cell .pm{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px;height:8px;align-items:center}
 .cell .evd{width:5px;height:5px;border-radius:50%;background:#7fb0ff}
 .cell .and{font-style:normal;font-size:8px;line-height:1;color:#ff9cc4}
+.cell .wsd{font-style:normal;font-size:8px;line-height:1}
+.cell .lgd{font-style:normal;font-size:8px;line-height:1;font-weight:700;color:#9be9bd}
 @media (max-width:540px){
   .wx-days li{grid-template-columns:5.6em 1.6em 1fr auto;font-size:13px}
   .wx-days .tx{display:none}
@@ -413,7 +464,12 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
 <div class="drawer-mask" id="drawerMask"></div>
 <aside class="drawer" id="drawer" aria-label="功能抽屜" aria-hidden="true">
   <div class="drawer-head"><h2>功能</h2><button class="close" id="drawerClose" aria-label="關閉抽屜">✕</button></div>
-  <nav class="drawer-nav" aria-label="功能目錄"><button data-go="dr-night">觀星條件</button><button data-go="dr-sky">夜空圖</button><button data-go="dr-planets">行星</button><button data-go="dr-events">天象預報</button><button data-go="dr-day">行程與紀念日</button><button data-go="dr-up">即將到來</button><button data-go="dr-wx">鄉鎮天氣</button><button data-go="dr-learn">每日學習</button></nav>
+  <div class="backup-row">
+    <button class="btn small" id="exportBtn" type="button">匯出備份</button>
+    <button class="btn small" id="importBtn" type="button">匯入備份</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+  <nav class="drawer-nav" aria-label="功能目錄"><button data-go="dr-night">觀星條件</button><button data-go="dr-sky">夜空圖</button><button data-go="dr-planets">行星</button><button data-go="dr-events">天象預報</button><button data-go="dr-day">行程與紀念日</button><button data-go="dr-wish">流星願望</button><button data-go="dr-ledger">記帳</button><button data-go="dr-up">即將到來</button><button data-go="dr-wx">鄉鎮天氣</button><button data-go="dr-learn">每日學習</button></nav>
   <div class="drawer-body panel">
 
     <section class="card" id="dr-night">
@@ -451,7 +507,44 @@ input[type="text"],input:not([type]),input[type="time"],input[type="number"],tex
       <select id="anType" aria-label="紀念日依據"><option value="solar">每年國曆同一天</option><option value="lunar">每年農曆同一天</option></select>
       <button class="btn small" type="submit">設為紀念日</button>
     </form>
+    <label class="memo-label" for="memoText">備忘<textarea id="memoText" rows="3" maxlength="300" placeholder="寫點什麼給未來的自己……" aria-label="這天的備忘"></textarea></label>
     <p class="note" id="storeNote"></p>
+  </section>
+  <section class="card" id="dr-wish">
+    <h2 class="sh">流星願望 <span class="aside">點一顆流星，許個願、留下此刻的心情</span></h2>
+    <div class="wishsky" id="wishSky" aria-label="點擊流星許願"></div>
+    <form class="wishform" id="wishForm" hidden>
+      <div class="moodrow" id="moodRow" role="radiogroup" aria-label="此刻心情">
+        <button type="button" data-m="1" aria-pressed="false" aria-label="很低落">😢</button>
+        <button type="button" data-m="2" aria-pressed="false" aria-label="不太好">😕</button>
+        <button type="button" data-m="3" aria-pressed="false" aria-label="普通">😐</button>
+        <button type="button" data-m="4" aria-pressed="false" aria-label="不錯">🙂</button>
+        <button type="button" data-m="5" aria-pressed="false" aria-label="很好">😄</button>
+      </div>
+      <input id="wishText" maxlength="80" placeholder="許個願、寫下此刻的心情……" aria-label="願望內容">
+      <div class="btnrow">
+        <button type="button" class="btn small" id="wishCancel">取消</button>
+        <button type="submit" class="btn small">許願</button>
+      </div>
+      <p class="err" id="wishErr" aria-live="polite"></p>
+    </form>
+    <ul class="items wish-list" id="wishList"></ul>
+  </section>
+  <section class="card" id="dr-ledger">
+    <h2 class="sh">記帳 <span class="aside" id="ledgerDayLabel"></span></h2>
+    <div class="l-summary" id="ledgerSummary"></div>
+    <form class="addrow" id="ledgerForm">
+      <div class="l-type" id="ledgerType" role="radiogroup" aria-label="收支種類">
+        <button type="button" data-t="expense" aria-pressed="true">支出</button>
+        <button type="button" data-t="income" aria-pressed="false">收入</button>
+      </div>
+      <select id="ledgerCat" aria-label="分類"></select>
+      <input id="ledgerAmount" type="number" min="0" step="1" placeholder="金額" inputmode="decimal" aria-label="金額">
+      <input id="ledgerNote" maxlength="40" placeholder="備註（選填）" aria-label="備註">
+      <button class="btn small" type="submit">記一筆</button>
+    </form>
+    <p class="err" id="ledgerErr" aria-live="polite"></p>
+    <ul class="items" id="ledgerList"></ul>
   </section>
   <section class="card" id="dr-up">
     <h2 class="sh">即將到來 <span class="aside">從今天起 60 天</span></h2>
@@ -1861,10 +1954,11 @@ function renderGrid(nd) {
     const ev = evs.filter(e => { const lt = e.t + TZ; return lt >= j + .25 && lt < j + 1.25 && e.type !== 'phase'; })
       .sort((a, b) => (b.type === 'eclipse') - (a.type === 'eclipse') || (b.major ? 1 : 0) - (a.major ? 1 : 0))[0];
     const hol = P.holidayOn(c), pev = P.eventsOn(`${c.y}-${c.m}-${c.d}`), ans = P.annivsOn(c);
+    const wsh = P.wishesOn(`${c.y}-${c.m}-${c.d}`), ldg = P.ledgerOn(`${c.y}-${c.m}-${c.d}`);
     const b = document.createElement('button');
     b.className = 'cell' + (c.m !== m ? ' out' : '') + (ev ? ' ev' : '') + (sameDay(c, nd) ? ' sel' : '') + (sameDay(c, tn) ? ' today' : '') + (hol ? (hol.off ? ' hol' : ' work') : '') + (P.blockOn(c) ? ' lj' : '');
-    b.innerHTML = `${moonIcon(n.E, 5, 'mp')}<span class="n">${c.d}</span><span class="s">${ev ? shortOf(ev) : lunar.getDayInChinese()}</span>${hol ? `<span class="hn">${hol.short}</span>` : ''}<span class="pm" aria-hidden="true">${pev.length ? '<i class="evd"></i>' : ''}${ans.length ? '<i class="and">♥</i>' : ''}</span><i class="bar g${n.grade}" style="width:calc(${Math.min(1, n.darkMin / 600) * 100}% - 8px)"></i>`;
-    b.setAttribute('aria-label', `${c.y}年${c.m}月${c.d}日晚上，觀星條件${GRADE[n.grade]}，無月暗夜 ${Math.floor(n.darkMin / 60)} 小時${ev ? '，' + ev.text : ''}${hol ? '，' + hol.name : ''}${ans.length ? '，紀念日：' + ans.map(a => a.name).join('、') : ''}${pev.length ? `，${pev.length} 個行程` : ''}`);
+    b.innerHTML = `${moonIcon(n.E, 5, 'mp')}<span class="n">${c.d}</span><span class="s">${ev ? shortOf(ev) : lunar.getDayInChinese()}</span>${hol ? `<span class="hn">${hol.short}</span>` : ''}<span class="pm" aria-hidden="true">${pev.length ? '<i class="evd"></i>' : ''}${ans.length ? '<i class="and">♥</i>' : ''}${wsh.length ? '<i class="wsd">✨</i>' : ''}${ldg.length ? '<i class="lgd">$</i>' : ''}</span><i class="bar g${n.grade}" style="width:calc(${Math.min(1, n.darkMin / 600) * 100}% - 8px)"></i>`;
+    b.setAttribute('aria-label', `${c.y}年${c.m}月${c.d}日晚上，觀星條件${GRADE[n.grade]}，無月暗夜 ${Math.floor(n.darkMin / 60)} 小時${ev ? '，' + ev.text : ''}${hol ? '，' + hol.name : ''}${ans.length ? '，紀念日：' + ans.map(a => a.name).join('、') : ''}${pev.length ? `，${pev.length} 個行程` : ''}${wsh.length ? '，有流星願望' : ''}${ldg.length ? '，有記帳' : ''}`);
     b.addEventListener('click', () => { const mo = Math.round((Tshow() - (jdOf(nd.y, nd.m, nd.d) + .5)) * 1440); setTime(jdOf(c.y, c.m, c.d) + .5 + clamp(mo, 0, 1439) / 1440, { abs: true }); });
     grid.appendChild(b);
   }
@@ -1921,7 +2015,7 @@ const keyOf = c => `${c.y}-${c.m}-${c.d}`;
 const P = (() => {
   /* ── 資料儲存：預設存在這台裝置；在 claude.ai 上登入時，同步到使用者自己的私人空間 ── */
   const LS_KEY = 'orrery-planner-v1';
-  let state = { events: [], annivs: [], learned: {}, wx: null };
+  let state = { events: [], annivs: [], learned: {}, wx: null, memos: {}, wishes: [], ledger: [] };
   try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s) state = { ...state, ...s }; } catch (e) { /* 無法使用時以記憶體保存 */ }
   let remote = null, chain = Promise.resolve(), timer = null;
   const note = t => { const n = $('storeNote'); if (n) n.textContent = t; };
@@ -1946,7 +2040,8 @@ const P = (() => {
       clearTimeout(to);
       if (snap.exists) {
         const d = snap.data() || {};
-        state = { events: d.events || [], annivs: d.annivs || [], learned: d.learned || {}, wx: d.wx || state.wx };
+        state = { events: d.events || [], annivs: d.annivs || [], learned: d.learned || {}, wx: d.wx || state.wx,
+          memos: d.memos || {}, wishes: d.wishes || [], ledger: d.ledger || [] };
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* 忽略 */ }
       } else if (state.events.length || state.annivs.length) await ref.set(JSON.parse(JSON.stringify(state)));
       remote = ref;
@@ -2058,6 +2153,26 @@ const P = (() => {
   function removeAnniv(id) { state.annivs = state.annivs.filter(a => a.id !== id); save(); }
   const annivDesc = a => a.type === 'solar' ? `每年國曆 ${a.m} 月 ${a.d} 日` : `每年農曆${LMONTH[a.m - 1]}月${['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'][a.d - 1]}`;
 
+  /* ── 備忘 v1.0.0：每一天一則，存在 state.memos 裡 ── */
+  const memoOf = key => state.memos[key] || '';
+  function setMemo(key, text) { if (text) state.memos[key] = text; else delete state.memos[key]; save(); }
+
+  /* ── 流星願望 v1.0.0：每一則是「這一晚的心情＋一句願望」，像日記一樣全部列出來 ── */
+  const MOOD_EMOJI = { 1: '😢', 2: '😕', 3: '😐', 4: '🙂', 5: '😄' };
+  const allWishes = () => state.wishes.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const wishesOn = key => state.wishes.filter(w => w.date === key);
+  function addWish(date, mood, text) { state.wishes.push({ id: uid(), date, mood, text }); save(); }
+  function removeWish(id) { state.wishes = state.wishes.filter(w => w.id !== id); save(); }
+
+  /* ── 記帳 v1.0.0：簡單的收支記錄，日期預設跟著目前瀏覽的這一晚 ── */
+  const LCATS = { expense: { food: '餐飲', transport: '交通', shopping: '購物', fun: '娛樂', home: '居家', health: '醫療', other: '其他' },
+    income: { salary: '薪資', bonus: '獎金', invest: '投資', other: '其他' } };
+  const fmtMoney = n => Math.round(n).toLocaleString('zh-TW');
+  const allLedger = () => state.ledger.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const ledgerOn = key => state.ledger.filter(x => x.date === key);
+  function addLedger(date, type, cat, amount, note) { state.ledger.push({ id: uid(), date, type, cat, amount, note }); save(); }
+  function removeLedger(id) { state.ledger = state.ledger.filter(x => x.id !== id); save(); }
+
   /* ── 畫面：這一天 ── */
   function renderDay() {
     const c = SEL(), key = keyOf(c), hol = holidayOn(c), evs = eventsOn(key), ans = annivsOn(c);
@@ -2072,6 +2187,8 @@ const P = (() => {
     $('dayItems').innerHTML = rows.length ? rows.join('') : '<li class="empty">這一天還沒有行程或紀念日。</li>';
     $('dayItems').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { removeEvent(b.dataset.ev); refresh(); });
     $('dayItems').querySelectorAll('[data-an]').forEach(b => b.onclick = () => { removeAnniv(b.dataset.an); refresh(); });
+    const memo = $('memoText');
+    if (memo && document.activeElement !== memo) memo.value = memoOf(key);
   }
   /* ── 畫面：即將到來（從今天起 60 天） ── */
   function renderUpcoming() {
@@ -2142,6 +2259,127 @@ const P = (() => {
       e.preventDefault(); const t = $('anName').value.trim(); if (!t) return;
       addAnniv(t, $('anType').value, SEL()); $('anName').value = ''; refresh();
     });
+    $('memoText').addEventListener('change', () => setMemo(keyOf(SEL()), $('memoText').value.trim()));
+  }
+
+  /* ── 流星願望 v1.0.0：畫面上偶爾飄過的流星，點一下跳出許願小表單 ── */
+  function spawnStars() {
+    const sky = $('wishSky'); if (!sky) return;
+    sky.innerHTML = '';
+    for (let i = 0; i < 24; i++) {
+      const s = document.createElement('i'); s.className = 'star';
+      s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 80 + '%';
+      s.style.opacity = .3 + Math.random() * .6;
+      sky.appendChild(s);
+    }
+  }
+  function spawnShoot() {
+    const sky = $('wishSky'); if (!sky || sky.hidden) return;
+    const s = document.createElement('i'); s.className = 'shoot';
+    s.style.left = 30 + Math.random() * 50 + '%'; s.style.top = Math.random() * 30 + '%';
+    sky.appendChild(s);
+    setTimeout(() => s.remove(), 1700);
+  }
+  function renderWish() {
+    const list = allWishes();
+    $('wishList').innerHTML = list.length ? list.map(w =>
+      `<li class="it"><i class="ic mood">${MOOD_EMOJI[w.mood] || '✨'}</i><span>${esc(w.text)}<small>${w.date.replace(/-/g, '/')}</small></span><button class="del" data-wish="${w.id}" aria-label="移除這則願望">移除</button></li>`
+    ).join('') : '<li class="empty">還沒有許過願望，點上面的夜空試試看。</li>';
+    $('wishList').querySelectorAll('[data-wish]').forEach(b => b.onclick = () => { removeWish(b.dataset.wish); renderWish(); });
+  }
+  function bindWish() {
+    spawnStars();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(spawnShoot, 3500 + Math.random() * 2000);
+    let picked = 0;
+    const sky = $('wishSky'), form = $('wishForm');
+    sky.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) $('wishText').focus(); });
+    $('wishCancel').addEventListener('click', () => { form.hidden = true; });
+    $('moodRow').addEventListener('click', e => {
+      const b = e.target.closest('button[data-m]'); if (!b) return;
+      picked = Number(b.dataset.m);
+      $('moodRow').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const t = $('wishText').value.trim();
+      if (!t) { $('wishErr').textContent = '寫點什麼再許願吧'; return; }
+      if (!picked) { $('wishErr').textContent = '選一個此刻的心情'; return; }
+      addWish(keyOf(SEL()), picked, t);
+      $('wishText').value = ''; $('wishErr').textContent = '';
+      picked = 0; $('moodRow').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      form.hidden = true;
+      renderWish();
+    });
+  }
+
+  /* ── 記帳 v1.0.0：簡單的收支清單，新增的這筆會記在目前瀏覽的這一晚 ── */
+  let ledgerType = 'expense';
+  function fillLedgerCats() { $('ledgerCat').innerHTML = Object.entries(LCATS[ledgerType]).map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); }
+  function renderLedger() {
+    const c = SEL();
+    $('ledgerDayLabel').textContent = `目前記在 ${c.m} 月 ${c.d} 日這一晚`;
+    const list = allLedger();
+    let out = 0, inc = 0;
+    list.forEach(x => { if (x.type === 'expense') out += x.amount; else inc += x.amount; });
+    $('ledgerSummary').innerHTML = `<span class="chip out">支出 ${fmtMoney(out)}</span><span class="chip in">收入 ${fmtMoney(inc)}</span><span class="chip">結餘 ${inc - out >= 0 ? '＋' : '－'}${fmtMoney(Math.abs(inc - out))}</span>`;
+    $('ledgerList').innerHTML = list.length ? list.map(x => {
+      const catName = (LCATS[x.type] || {})[x.cat] || '其他';
+      return `<li class="it"><i class="ic ${x.type === 'expense' ? 'hol' : 'an'}">${catName}</i><span>${esc(x.note || catName)}<small>${x.date.replace(/-/g, '/')}</small></span><span class="amt ${x.type === 'expense' ? 'out' : 'in'}">${x.type === 'expense' ? '－' : '＋'}${fmtMoney(x.amount)}</span><button class="del" data-ldg="${x.id}" aria-label="刪除這筆">刪除</button></li>`;
+    }).join('') : '<li class="empty">還沒有記帳紀錄。</li>';
+    $('ledgerList').querySelectorAll('[data-ldg]').forEach(b => b.onclick = () => { removeLedger(b.dataset.ldg); renderLedger(); });
+  }
+  function bindLedger() {
+    fillLedgerCats();
+    $('ledgerType').addEventListener('click', e => {
+      const b = e.target.closest('button[data-t]'); if (!b) return;
+      ledgerType = b.dataset.t;
+      $('ledgerType').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      fillLedgerCats();
+    });
+    $('ledgerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = Number($('ledgerAmount').value);
+      if (!amount || amount <= 0) { $('ledgerErr').textContent = '請輸入大於 0 的金額'; return; }
+      addLedger(keyOf(SEL()), ledgerType, $('ledgerCat').value, amount, $('ledgerNote').value.trim());
+      $('ledgerAmount').value = ''; $('ledgerNote').value = ''; $('ledgerErr').textContent = '';
+      renderLedger();
+    });
+  }
+
+  /* ── 匯出／匯入備份 v1.0.0（JSON）：跟雲端同步是兩條平行線，給使用者自己留一份檔案 ── */
+  function exportBackup() {
+    const backup = { app: '觀星渾天儀', version: 2, exportedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(state)) };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    const today = ymdOf(nowLocal()); a.download = `觀星渾天儀備份-${today.y}-${String(today.m).padStart(2, '0')}-${String(today.d).padStart(2, '0')}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    note('已匯出備份');
+  }
+  async function importBackup(file) {
+    try {
+      const backup = JSON.parse(await file.text());
+      const d = backup.data;
+      if (!d) throw new Error('格式不符');
+      const mergeById = (cur, incoming) => { const ids = new Set((incoming || []).map(x => x.id)); return [...(cur || []).filter(x => !ids.has(x.id)), ...(incoming || [])]; };
+      state.events = mergeById(state.events, d.events);
+      state.annivs = mergeById(state.annivs, d.annivs);
+      state.wishes = mergeById(state.wishes, d.wishes);
+      state.ledger = mergeById(state.ledger, d.ledger);
+      state.memos = { ...state.memos, ...(d.memos || {}) };
+      state.learned = { ...state.learned, ...(d.learned || {}) };
+      if (d.wx) state.wx = d.wx;
+      save(); refresh(); renderWish(); renderLedger();
+      note(`已匯入備份（${(d.events || []).length} 筆行程、${(d.ledger || []).length} 筆記帳）`);
+    } catch (e) { note('這不是有效的備份檔。'); }
+  }
+  function bindBackup() {
+    $('exportBtn').addEventListener('click', exportBackup);
+    $('importBtn').addEventListener('click', () => $('importFile').click());
+    $('importFile').addEventListener('change', e => {
+      const file = e.target.files[0]; e.target.value = '';
+      if (file) importBackup(file);
+    });
   }
 
   /* ── 鄉鎮天氣：Open-Meteo（免金鑰）地名搜尋與預報 ── */
@@ -2197,9 +2435,9 @@ const P = (() => {
     };
   }
 
-  function refresh() { renderDay(); renderUpcoming(); renderLearn(); holYearShown = null; renderHolidays(); renderGrid(nightOf(Tcur)); }
-  function init() { bindForms(); bindLearn(); bindWeather(); loadWeather(); connect(); }
-  return { holidayOn, blockOn, isOff, eventsOn, annivsOn, renderDay, renderUpcoming, renderHolidays, renderLearn, init, refresh };
+  function refresh() { renderDay(); renderUpcoming(); renderLearn(); holYearShown = null; renderHolidays(); renderGrid(nightOf(Tcur)); const l = $('ledgerDayLabel'); if (l) l.textContent = `目前記在 ${SEL().m} 月 ${SEL().d} 日這一晚`; }
+  function init() { bindForms(); bindLearn(); bindWeather(); loadWeather(); bindWish(); bindLedger(); bindBackup(); renderWish(); renderLedger(); connect(); }
+  return { holidayOn, blockOn, isOff, eventsOn, annivsOn, wishesOn, ledgerOn, renderDay, renderUpcoming, renderHolidays, renderLearn, init, refresh };
 })();
 function renderPlanner() { P.renderDay(); P.renderHolidays(); P.renderLearn(); }
 
@@ -2437,12 +2675,14 @@ if (renderer && document.fonts) document.fonts.ready.then(() => { paintInto(tex.
   function open(target, from) {
     opener = from || document.activeElement;
     dr.classList.add('open'); mask.classList.add('show'); dr.setAttribute('aria-hidden', 'false'); tab.setAttribute('aria-expanded', 'true');
+    tab.hidden = true;   // 抽屜開著的時候，這顆浮動按鈕沒有用途，而且會疊在抽屜內容上面，先藏起來
     if (target) { const el = document.getElementById(target); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
     setTimeout(() => document.getElementById('drawerClose').focus({ preventScroll: true }), 60);
   }
   function close() {
     if (!dr.classList.contains('open')) return;
     dr.classList.remove('open'); mask.classList.remove('show'); dr.setAttribute('aria-hidden', 'true'); tab.setAttribute('aria-expanded', 'false');
+    tab.hidden = false;
     if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
   tab.addEventListener('click', () => dr.classList.contains('open') ? close() : open(null, tab));
